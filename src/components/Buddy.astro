@@ -1,0 +1,48 @@
+---
+// The little face that rolls along the road, centred on 0,0. road.ts sets
+// --look-x / --look-y on .eyes to make it look somewhere.
+---
+
+<g>
+  <circle class="head" r="78" />
+  <path class="shade" d="M-74 24A78 78 0 0 0 74 24C44 62 -44 62 -74 24Z" />
+  <g class="eyes">
+    <g class="follow-eyes">
+      <ellipse class="cheek" cx="-54" cy="20" rx="14" ry="9" /><ellipse class="cheek" cx="54" cy="20" rx="14" ry="9" />
+      <path class="mouth" d="M-12 12q6 10 12 0q6 10 12 0" />
+    </g>
+    <g class="lead"><g class="lids"><circle cx="-34" cy="6" r="8" /><circle cx="34" cy="6" r="8" /></g></g>
+  </g>
+</g>
+
+<style>
+  .head { fill: #fff; }
+  .shade { fill: #f1e2ff; }
+  .cheek { fill: #ffa3cc; }
+  .lids { fill: #4a2a63; }
+  .mouth { fill: none; stroke: #4a2a63; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .lead,
+  .follow-eyes {
+    transition: transform 0.35s ease-out;
+  }
+
+  .lead { transform: translate(var(--look-x, 0px), var(--look-y, 0px)); }
+  .follow-eyes { transform: translate(calc(var(--look-x, 0px) * 0.5), calc(var(--look-y, 0px) * 0.5)); }
+
+  .lids {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blink 5.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 95%, 100% { transform: scaleY(1); }
+    97.5% { transform: scaleY(0.12); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead, .follow-eyes { transition: none; }
+    .lids { animation: none; }
+  }
+</style>

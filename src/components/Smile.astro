@@ -1,0 +1,15 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  size?: number;
+}
+const { x, y, size = 1 } = Astro.props;
+---
+
+<g transform={`translate(${x} ${y}) scale(${size})`}>
+  <ellipse cx="-31" cy="10" rx="9" ry="6" fill="#ff9cc8" /><ellipse cx="31" cy="10" rx="9" ry="6" fill="#ff9cc8" />
+  <circle cx="-19" r="6" fill="#4a2a63" /><circle cx="19" r="6" fill="#4a2a63" />
+  <circle cx="-17" cy="-2" r="2" fill="#fff" /><circle cx="21" cy="-2" r="2" fill="#fff" />
+  <path d="M-8 6q4 7 8 0q4 7 8 0" fill="none" stroke="#4a2a63" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" />
+</g>

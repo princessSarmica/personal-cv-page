@@ -1,0 +1,161 @@
+---
+// The round map: one wedge per part of the CV, around an open middle
+// where the rolling face (Buddy.astro) starts. Each wedge is a plain link
+// to its section, so it works without JavaScript.
+export interface Part {
+  id: string;
+  label: string;
+  icon: string;
+  places: string;
+  /** Its --wedge colour, and --pop-x / --pop-y for the hover. */
+  style: string;
+}
+
+interface Props {
+  parts: Part[];
+  title: string;
+  hint: string;
+}
+
+const { parts, title, hint } = Astro.props;
+
+const INNER = 92;
+const OUTER = 252;
+const RIM = 268;
+const step = 360 / parts.length;
+
+const at = (radius: number, degrees: number) => {
+  const a = ((degrees - 90) * Math.PI) / 180;
+  return `${(radius * Math.cos(a)).toFixed(1)} ${(radius * Math.sin(a)).toFixed(1)}`;
+};
+
+const wedges = parts.map((part, i) => {
+  const mid = i * step;
+  const from = mid - step / 2;
+  const to = mid + step / 2;
+  const [x, y] = at(178, mid).split(' ').map(Number);
+  // Text on the lower half runs the other way so it is never upside down.
+  const low = mid > 90 && mid < 270;
+  const r = low ? RIM + 13 : RIM;
+  return {
+    ...part,
+    x,
+    y,
+    shape: `M${at(INNER, from)}L${at(OUTER, from)}A${OUTER} ${OUTER} 0 0 1 ${at(OUTER, to)}L${at(INNER, to)}A${INNER} ${INNER} 0 0 0 ${at(INNER, from)}Z`,
+    rim: low
+      ? `M${at(r, to)}A${r} ${r} 0 0 0 ${at(r, from)}`
+      : `M${at(r, from)}A${r} ${r} 0 0 1 ${at(r, to)}`,
+  };
+});
+---
+
+<nav class="map" aria-label={title}>
+  <svg viewBox="-300 -300 600 600" role="group" aria-label={hint}>
+    {wedges.map((w) => (
+      <a href={`#${w.id}`} data-part={w.id} style={w.style}>
+        <path class="wedge" d={w.shape} />
+        <g transform={`translate(${w.x} ${w.y})`}>
+          <g class="icon" transform="translate(-17 -36) scale(1.42)" aria-hidden="true" set:html={w.icon} />
+          <text class:list={['label', { long: w.label.length > 10 }]} y="24">{w.label}</text>
+        </g>
+      </a>
+    ))}
+
+    <g class="rim" aria-hidden="true">
+      {wedges.map((w) => (
+        <>
+          <path id={`rim-${w.id}`} d={w.rim} />
+          <text><textPath href={`#rim-${w.id}`} startOffset="50%">{w.places}</textPath></text>
+        </>
+      ))}
+    </g>
+  </svg>
+</nav>
+
+<style>
+  .map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .wedge {
+    fill: var(--wedge);
+    stroke: var(--sky);
+    stroke-width: 7;
+    stroke-linejoin: round;
+    transition: fill 0.2s;
+  }
+
+  .label,
+  .rim text {
+    text-anchor: middle;
+    fill: var(--ink);
+  }
+
+  .label {
+    font-size: 21px;
+    font-weight: 700;
+    transition: fill 0.2s;
+  }
+
+  .label.long {
+    font-size: 18px;
+  }
+
+  .icon {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s;
+  }
+
+  .rim path {
+    fill: none;
+  }
+
+  .rim text {
+    font-size: 16.5px;
+    font-weight: 500;
+  }
+
+  a:hover .wedge {
+    fill: #ffd9f1;
+  }
+
+  a:focus-visible {
+    outline: none;
+  }
+
+  a:focus-visible .wedge {
+    stroke: var(--ink);
+  }
+
+  @media (max-width: 520px) {
+    .rim {
+      display: none;
+    }
+
+    .map svg {
+      margin: -6% 0;
+      scale: 1.12;
+    }
+
+    .label {
+      font-size: 24px;
+    }
+
+    .label.long {
+      font-size: 19.5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wedge {
+      transition: none;
+    }
+  }
+</style>

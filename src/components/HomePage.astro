@@ -1,73 +1,1055 @@
 ---
-// src/components/HomePage.astro
-//
-// Shared page body for every locale (src/pages/index.astro, /de/, /sl/).
-// Currently a plain white page: each section is just its text from
-// src/i18n/ui.ts, with no artwork. Section `class` names are what
-// IslandNavMenu.astro scrolls to, so keep them in sync with that file.
-
-import Layout from '../layouts/Layout.astro';
+// The whole site, shared by every locale (src/pages/index.astro, /de/ and
+// /sl/): a road runs from the round map at the top, past one
+// stop per part of the CV, to my contact details. A kawaii face rolls along
+// it as you scroll. All text comes from src/i18n/ui.ts through cv.ts.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
-import IntroSection from './IntroSection.astro';
-import Section from './Section.astro';
-import EducationSection from './EducationSection.astro';
+import { getCv } from '../i18n/cv';
+import MapOfMe from './MapOfMe.astro';
+import Buddy from './Buddy.astro';
+import Prop from './Prop.astro';
+import grain from '../images/grain.png';
 
 const t = useTranslations(Astro.currentLocale);
+const lang = Astro.currentLocale ?? 'en';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const { timeline, projects, achievements, skills, hobbies, parts } = getCv(lang);
+
+const name = t('intro.name');
+const contact = t('intro.contact').replace(/^<strong>.*?<\/strong><br>/, '').split('<br>');
+contact.push('<a href="https://github.com/princessSarmica" target="_blank" rel="noopener noreferrer">GitHub</a>');
+
+// Each stop has its own colour, text colour and skyline. The skyline is
+// the shape of its top edge, in a 1200 x 100 box.
+const repeat = (n: number, piece: (i: number) => string) => Array.from({ length: n }, (_, i) => piece(i)).join('');
+const drips = [70, 40, 95, 55, 80, 35, 100, 60, 45, 85];
+const bumps = (n: number, tall: number) => {
+  const w = 1200 / n;
+  return `M0 101V60${repeat(n, (i) => `C${i * w} ${60 - tall} ${(i + 1) * w} ${60 - tall} ${(i + 1) * w} 60`)}V101Z`;
+};
+const look = {
+  education: { color: '#ffc6df', edge: 'M0 101V60C200 0 380 20 560 55S900 95 1200 25V101Z' },
+  projects: { color: '#dccaff', edge: bumps(16, 62) },
+  achievements: { color: '#ffdfd3', edge: bumps(7, 76) },
+  code: { color: '#c8d0ff', edge: `M0 101V60${repeat(6, (i) => `Q${i * 200 + 100} ${i % 2 ? 100 : 5} ${(i + 1) * 200} 60`)}V101Z` },
+  art: { color: '#f5c8f3', drip: `M0 -1V12${repeat(10, (i) => `C${i * 120 + 18} 12 ${i * 120 + 14} ${drips[i]} ${i * 120 + 40} ${drips[i]}S${i * 120 + 60} 12 ${i * 120 + 120} 12`)}V-1Z` },
+  hobbies: { color: '#c9ebf7', edge: bumps(10, 76) },
+} as Record<string, { color: string; edge?: string; drip?: string }>;
+
+// As a mask, so the skyline carries the same sugar sprinkle as its stop.
+const shape = (id: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="none"><path d="${look[id].edge ?? look[id].drip}"/></svg>`,
+  )}")`;
+
+const titles: Record<string, string> = {
+  education: t('education.title'),
+  projects: t('bonus.title'),
+  achievements: t('achievement.title'),
+  code: t('computer.title'),
+  art: t('art.title'),
+  hobbies: t('hobby.title'),
+};
+
+const wheel = parts.map((part, i) => {
+  const angle = ((i * 60 - 90) * Math.PI) / 180;
+  const { color } = look[part.id];
+  return {
+    ...part,
+    // The road leaves the map here, over this part of the rim.
+    places: part.id === 'code' ? '' : part.places,
+    style: `--wedge:${color};--pop-x:${(Math.cos(angle) * 16).toFixed(1)}px;--pop-y:${(Math.sin(angle) * 16).toFixed(1)}px`,
+  };
+});
+
+const ring = parts.map((part, i) => {
+  const at = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(87 * Math.cos(a)).toFixed(1)} ${(87 * Math.sin(a)).toFixed(1)}`;
+  };
+  return { color: look[part.id].color, d: `M${at(i * 60 + 5)}A87 87 0 0 1 ${at(i * 60 + 55)}` };
+});
 ---
 
-<Layout title={t("nav.title")}>
-  <IntroSection
-    id="section-intro"
-    name={t("intro.name")}
-    titles={t("intro.titles")}
-    contact={t("intro.contact")}
-  />
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d5c2ff" />
+    <title>{`${name} – ${t('nav.title')}`}</title>
+    <meta name="description" content={`${name}. ${t('intro.titles')}.`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/x-icon" href={`${base}favicon.ico`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" />
+  </head>
+  <body>
+    <div class="world" style={`--grain:url(${grain.src})`}>
+      <header id="start">
+        <div class="clouds" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <svg viewBox="0 0 200 90">
+              <path d="M30 86a28 28 0 0 1 2-56 44 44 0 0 1 82-10 34 34 0 0 1 48 28 20 20 0 0 1 6 38z" fill="#fff" /><path clip-path={`url(#cloud-${i})`} d="M0 64C40 78 140 80 200 62V90H0Z" fill="#f1e2ff" />
+              <clipPath id={`cloud-${i}`}><path d="M30 86a28 28 0 0 1 2-56 44 44 0 0 1 82-10 34 34 0 0 1 48 28 20 20 0 0 1 6 38z" /></clipPath>
+              <g transform="translate(92 48)"><ellipse cx="-27" cy="7" rx="7" ry="4.500" fill="#ffb3d5" /><ellipse cx="27" cy="7" rx="7" ry="4.500" fill="#ffb3d5" /><circle cx="-17" r="4" fill="#5a3478" /><circle cx="17" r="4" fill="#5a3478" /><path d="M-6 3q3 5 6 0q3 5 6 0" fill="none" stroke="#5a3478" stroke-width="2.500" stroke-linecap="round" /></g>
+            </svg>
+          ))}
+          {[[8, 20, 26], [47, 34, 18], [33, 84, 30], [92, 52, 24], [54, 12, 22], [44, 70, 16]].map(([x, y, size], i) => (
+            <i class="twinkle" style={`left:${x}%;top:${y}%;width:${size}px;animation-delay:${i * -0.5}s`} />
+          ))}
+        </div>
+        <nav class="languages" aria-label={t('nav.languageMenuLabel')}>
+          {Object.entries(languages).map(([code, label]) => (
+            <a href={getRelativeLocaleUrl(code)} lang={code} aria-current={code === lang ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <div class="who">
+          <h1>{name}</h1>
+          <p class="titles">{t('intro.titles')}</p>
+          <address>{contact.map((c) => <span set:html={c} />)}</address>
+          <p class="follow">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            {t('road.follow')}
+          </p>
+        </div>
+        <div class="wheel"><MapOfMe parts={wheel} title={t('map.title')} hint={t('map.hint')} /></div>
+      </header>
 
-  <EducationSection
-    id="section-cs"
-    class="education-section"
-    eyebrow={t("education.eyebrow")}
-    title={t("education.title")}
-    text={t("education.text")}
-  />
+      <svg class="road" aria-hidden="true">
+        <path class="edge" /><path class="tar" /><path class="dashes" /><path class="trail" /><g class="hearts"></g>
+      </svg>
 
-  <Section
-    id="section-1"
-    class="art-section"
-    eyebrow={t("art.eyebrow")}
-    title={t("art.title")}
-    text={t("art.text")}
-  />
+      <main>
+        {parts.map((part, i) => (
+          <section
+            id={part.id}
+            class:list={['stop', i % 2 ? 'road-left' : 'road-right']}
+            style={`--c:${look[part.id].color};--prev:${i ? look[parts[i - 1].id].color : '#ffd9ec'}`}
+          >
+            <div class:list={['skyline', { drip: look[part.id].drip }]} style={`--shape:${shape(part.id)}`} aria-hidden="true"></div>
+            <div class="scenery"><div class="float"><Prop name={part.id} /></div></div>
+            <div class="content">
+              <h2>{titles[part.id]}</h2>
 
-  <Section
-    id="section-computer"
-    class="computer-section"
-    eyebrow={t("computer.eyebrow")}
-    title={t("computer.title")}
-    text={t("computer.text")}
-  />
+              {part.id === 'education' && (
+                <ol class="notes">
+                  {timeline.map((s) => (
+                    <li><span class="years">{s.years}</span><strong>{s.name}</strong>{s.at && <span class="at">{s.at}</span>}</li>
+                  ))}
+                </ol>
+              )}
 
-  <Section
-    id="section-achievements"
-    class="achievement-section"
-    eyebrow={t("achievement.eyebrow")}
-    title={t("achievement.title")}
-    text={t("achievement.text")}
-  />
+              {(part.id === 'projects' || part.id === 'achievements') && (
+                <ul class="notes">{(part.id === 'projects' ? projects : achievements).map((item) => <li set:html={item} />)}</ul>
+              )}
 
-  <Section
-    id="section-hobbies"
-    class="hobby-section"
-    eyebrow={t("hobby.eyebrow")}
-    title={t("hobby.title")}
-    text={t("hobby.text")}
-  />
+              {(part.id === 'code' || part.id === 'art') && (
+                <dl>
+                  {skills[part.id].map((s) => (
+                    <div><dt set:html={s.name} /><dd>{s.values.map((v) => <span class="chip" set:html={v} />)}</dd></div>
+                  ))}
+                </dl>
+              )}
 
-  <Section
-    id="section-bonus"
-    class="bonus-section"
-    eyebrow={t("bonus.eyebrow")}
-    title={t("bonus.title")}
-    text={t("bonus.text")}
-  />
-</Layout>
+              {part.id === 'hobbies' && <ul class="chips">{hobbies.map((h) => <li class="chip" set:html={h} />)}</ul>}
+            </div>
+          </section>
+        ))}
+      </main>
+
+      <footer id="finish">
+        <div class="flag" aria-hidden="true"></div>
+        <div class="goal" aria-hidden="true"></div>
+        <h2>{t('road.contact')}</h2>
+        <address>{contact.map((c) => <span set:html={c} />)}</address>
+        <a class="back" href="#start">{t('road.back')}</a>
+      </footer>
+
+      <button class="buddy" type="button" aria-label={t('road.hello')}>
+        <svg viewBox="-100 -100 200 200" aria-hidden="true">
+          <g class="body">
+            <circle r="96" fill="#8f6bd1" />
+            <g class="ring">{ring.map((r) => <path d={r.d} style={`--c:${r.color}`} />)}</g>
+            <Buddy />
+            <g class="bow" transform="translate(50 -68) rotate(26)"><path d="M0 0C10 -20 34 -26 36 -8V8C34 26 10 20 0 0C-10 -20 -34 -26 -36 -8V8C-34 26 -10 20 0 0Z" /><circle r="9" /></g>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </body>
+</html>
+
+<script>
+  import { startRoad } from '../scripts/road';
+  startRoad();
+</script>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+    --sky: #e2d2ff;
+    --pink: #b52e7f;
+    --ink: #4a2a63;
+    --shade: rgb(143 95 190 / 0.28);
+    --gap: 190px;
+  }
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: clip;
+    background: var(--sky);
+    color: var(--ink);
+    font: 500 17px/1.5 Nunito, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .world {
+    position: relative;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+    font-family: Fredoka, Nunito, ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+    text-wrap: balance;
+    -webkit-text-stroke: 0.17em #fff;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 4px 0 var(--shade));
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 4px solid var(--pink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ol,
+  ul,
+  dl,
+  dd {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  /* ---- Start: name and round map ---- */
+
+  header {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 76px 6vw 60px;
+    background: var(--grain), linear-gradient(#d5c2ff, #ffd9ec 82%);
+  }
+
+  .languages {
+    position: absolute;
+    z-index: 3;
+    top: 18px;
+    left: 6vw;
+    display: flex;
+    gap: 22px;
+  }
+
+  .languages a {
+    padding: 10px 0;
+    text-decoration: none;
+  }
+
+  .languages a:hover,
+  .languages [aria-current] {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .who {
+    position: relative;
+    z-index: 3;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 6.6vw, 6.2rem);
+    line-height: 0.95;
+  }
+
+  .titles {
+    margin: 18px 0 26px;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    font-weight: 500;
+  }
+
+  .who address {
+    display: grid;
+    justify-items: start;
+    font-weight: 500;
+  }
+
+  .who address a {
+    display: inline-block;
+    padding: 5px 0;
+  }
+
+  .follow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 34px 0 0;
+    font-weight: 700;
+  }
+
+  .wheel {
+    position: relative;
+    z-index: 2;
+    justify-self: center;
+    /* Centred on the lane the road takes past the first stop. */
+    width: min(41vw, 100svh - 150px, 640px);
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+
+  .wheel .wedge {
+    stroke: #fff;
+  }
+
+  .wheel .map .label {
+    fill: var(--ink);
+  }
+
+  .wheel .map .icon {
+    stroke: var(--ink);
+  }
+
+  .wheel .map a {
+    transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .wheel .map a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wheel .map a:active,
+  .wheel .map a:focus-visible {
+    transform: translate(var(--pop-x), var(--pop-y));
+  }
+
+  /* Only with a mouse: on a touch screen, hover sticks after a tap. */
+  @media (hover: hover) {
+    .wheel .map a:hover {
+      transform: translate(var(--pop-x), var(--pop-y));
+    }
+  }
+
+  .wheel .map a:hover .wedge {
+    fill: var(--wedge);
+  }
+
+  .clouds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .clouds svg {
+    position: absolute;
+    overflow: visible;
+    width: 15vw;
+    min-width: 110px;
+    translate: calc(var(--px, 0) * var(--deep)) calc(var(--py, 0) * var(--deep) + var(--down, 0px) * var(--slow));
+  }
+
+  .clouds svg:nth-child(1) { left: 39%; top: 9%; --deep: -26px; --slow: 0.35; }
+  .clouds svg:nth-child(2) { right: -3%; top: 16%; --deep: 34px; --slow: 0.2; }
+  .clouds svg:nth-child(3) { left: -5%; bottom: 7%; --deep: 20px; --slow: 0.5; }
+  .clouds svg:nth-child(4) { right: 2%; bottom: 13%; width: 20vw; --deep: -40px; --slow: 0.1; }
+
+  /* ---- The road ---- */
+
+  .road {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .road path {
+    fill: none;
+    stroke-linejoin: round;
+  }
+
+  .edge,
+  .tar { stroke-linecap: round; }
+  .edge { stroke: #fff; stroke-width: calc(var(--road) + var(--rim, 14px)); }
+  .tar { stroke: #b596ea; stroke-width: var(--road); }
+  .dashes { stroke: #fff; stroke-width: 9px; stroke-linecap: round; stroke-dasharray: 0.1 27; }
+  .trail { stroke: #ff9ccb; stroke-width: calc(var(--road) * 0.17); stroke-linecap: round; }
+
+  .hearts path {
+    fill: #fff;
+    stroke: #b596ea;
+    stroke-width: 3;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 0.3s, scale 0.4s cubic-bezier(0.3, 2.4, 0.5, 1);
+  }
+
+  .hearts .got {
+    fill: #ff6fb1;
+    stroke: #fff;
+    scale: 1.3;
+  }
+
+  /* ---- Stops ---- */
+
+  .stop {
+    position: relative;
+    padding: var(--gap) 6vw;
+    background: var(--grain), var(--texture, none), var(--c);
+    scroll-margin-top: calc(var(--gap) * -0.55);
+  }
+
+  #education { --texture: linear-gradient(rgb(255 255 255 / 0.32) 50%, transparent 50%) 0 0 / 56px 56px, linear-gradient(90deg, rgb(255 255 255 / 0.32) 50%, transparent 50%) 0 0 / 56px 56px; }
+  #projects { --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff' fill-opacity='.5'%3E%3Cpath transform='translate(30 22) rotate(-12)' d='M0 6C-3 -2 -14 -1 -12 8C-11 14 -4 18 0 22C4 18 11 14 12 8C14 -1 3 -2 0 6Z'/%3E%3Cpath transform='translate(90 80) rotate(12)' d='M0 6C-3 -2 -14 -1 -12 8C-11 14 -4 18 0 22C4 18 11 14 12 8C14 -1 3 -2 0 6Z'/%3E%3C/g%3E%3C/svg%3E"); }
+  #achievements { --texture: radial-gradient(circle, rgb(255 255 255 / 0.75) 8px, transparent 8.5px) 0 0 / 54px 54px, radial-gradient(circle, rgb(255 255 255 / 0.75) 8px, transparent 8.5px) 27px 27px / 54px 54px; }
+  #code { --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='220'%3E%3Cg fill='%23fff' fill-opacity='.85'%3E%3Cpath transform='translate(40 40)' d='M0 -13Q2 -2 13 0Q2 2 0 13Q-2 2 -13 0Q-2 -2 0 -13Z'/%3E%3Cpath transform='translate(170 90) scale(.6)' d='M0 -13Q2 -2 13 0Q2 2 0 13Q-2 2 -13 0Q-2 -2 0 -13Z'/%3E%3Cpath transform='translate(90 170) scale(.75)' d='M0 -13Q2 -2 13 0Q2 2 0 13Q-2 2 -13 0Q-2 -2 0 -13Z'/%3E%3Ccircle cx='210' cy='30' r='3'/%3E%3Ccircle cx='110' cy='80' r='3'/%3E%3Ccircle cx='30' cy='130' r='3'/%3E%3Cpath d='M206 160a18 18 0 1 0 12 26a14 14 0 0 1 -12 -26z'/%3E%3C/g%3E%3C/svg%3E"); }
+  #art { --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='180'%3E%3Cg fill='none' stroke-width='8' stroke-linecap='round'%3E%3Cpath stroke='%23fff' d='M30 30l14 10M150 120l-4 17'/%3E%3Cpath stroke='%23c9a6ff' d='M110 28l-12 13M50 130l17 2'/%3E%3Cpath stroke='%23ff9ccb' d='M168 58l6 16M98 90l16 -6'/%3E%3Cpath stroke='%23a9d8f5' d='M28 84l4 16M112 156l15 7'/%3E%3C/g%3E%3C/svg%3E"); }
+  #hobbies { --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cg fill='%23fff' fill-opacity='.8'%3E%3Cg id='f'%3E%3Ccircle cx='40' cy='28' r='9'/%3E%3Ccircle cx='52' cy='37' r='9'/%3E%3Ccircle cx='47' cy='51' r='9'/%3E%3Ccircle cx='33' cy='51' r='9'/%3E%3Ccircle cx='28' cy='37' r='9'/%3E%3C/g%3E%3Cuse href='%23f' x='74' y='72'/%3E%3C/g%3E%3Cg fill='%23ffc6df'%3E%3Ccircle cx='40' cy='41' r='7'/%3E%3Ccircle cx='114' cy='113' r='7'/%3E%3C/g%3E%3C/svg%3E"); }
+
+  .skyline {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: clamp(50px, 8vw, 110px);
+    background: var(--grain), var(--c);
+    -webkit-mask: var(--shape) 0 0 / 100% 100% no-repeat;
+    mask: var(--shape) 0 0 / 100% 100% no-repeat;
+  }
+
+  .skyline.drip {
+    top: -1px;
+    bottom: auto;
+    height: clamp(80px, 11vw, 150px);
+    background: var(--grain), var(--prev);
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    width: 54vw;
+    max-width: 780px;
+  }
+
+  .road-left .content {
+    margin-left: auto;
+  }
+
+  .stop h2 {
+    margin-bottom: 30px;
+    font-size: clamp(2.2rem, 4.6vw, 4.2rem);
+  }
+
+  .scenery {
+    position: absolute;
+    z-index: 2;
+    top: var(--gap);
+    bottom: calc(var(--gap) * 0.6);
+    right: 3vw;
+    width: 19vw;
+    max-width: 270px;
+    pointer-events: none;
+  }
+
+  .road-left .scenery {
+    right: auto;
+    left: 3vw;
+  }
+
+  .float {
+    position: sticky;
+    top: 34vh;
+    translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -12px);
+  }
+
+  .notes {
+    display: grid;
+    gap: 14px;
+  }
+
+  .notes li {
+    padding: 16px 22px 17px;
+    background: #fff;
+    color: var(--ink);
+    border: 3px solid #ffb5d6;
+    border-radius: 26px;
+    box-shadow: 0 7px 0 var(--shade);
+    rotate: -0.5deg;
+    transition: rotate 0.25s, translate 0.25s, box-shadow 0.25s;
+  }
+
+  .notes li:nth-child(even) {
+    border-color: #cfb5ff;
+    rotate: 0.6deg;
+  }
+
+  .notes a:hover,
+  .chip a:hover {
+    color: var(--pink);
+  }
+
+  .years {
+    display: block;
+    color: var(--pink);
+    font-family: Fredoka, Nunito, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .notes strong,
+  .at {
+    display: block;
+  }
+
+  .at {
+    color: #6b4d85;
+  }
+
+  dl {
+    display: grid;
+    gap: 24px;
+  }
+
+  dt {
+    margin-bottom: 9px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    -webkit-text-stroke: 5px #fff;
+    paint-order: stroke fill;
+  }
+
+  dd,
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .chip {
+    padding: 7px 16px 8px;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 99px;
+    font-weight: 500;
+    border: 3px solid #cfb5ff;
+    box-shadow: 0 4px 0 var(--shade);
+  }
+
+  .chips .chip {
+    padding: 12px 22px 13px;
+    font-size: 1.1rem;
+  }
+
+  @media (hover: hover) {
+    .notes li:hover {
+      rotate: 0deg;
+      translate: 0 -5px;
+      box-shadow: 0 12px 0 var(--shade);
+    }
+
+    .chip:hover {
+      background: #ffe3f0;
+      border-color: #ff9ccb;
+    }
+  }
+
+  /* ---- Finish ---- */
+
+  footer {
+    position: relative;
+    min-height: 86svh;
+    padding: 130px 6vw 60px;
+    background: var(--grain), linear-gradient(#ffd9ec, #d5c2ff);
+    text-align: center;
+  }
+
+  .flag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 48px;
+    background: repeating-conic-gradient(#ff9ccb 0 25%, #fff 0 50%) 0 0 / 48px 48px;
+  }
+
+  .goal {
+    height: 150px;
+  }
+
+  footer h2 {
+    position: relative;
+    margin: 30px 0 20px;
+    font-size: clamp(2.6rem, 7vw, 5.6rem);
+  }
+
+  footer address {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 34px;
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    font-weight: 700;
+  }
+
+  footer address a {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  .back {
+    display: inline-block;
+    margin-top: 40px;
+    padding: 12px 24px;
+    background: var(--pink);
+    color: #fff;
+    border-radius: 99px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .back:hover {
+    background: var(--ink);
+  }
+
+  /* ---- The face ---- */
+
+  .buddy {
+    position: absolute;
+    z-index: 4;
+    left: -100px;
+    top: -100px;
+    width: 200px;
+    height: 200px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    visibility: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .buddy svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .ring path {
+    fill: none;
+    stroke: #b79ce8;
+    stroke-width: 11;
+    transition: stroke 0.4s;
+  }
+
+  .ring .been {
+    stroke: var(--c);
+  }
+
+  .bow {
+    fill: #ff7fba;
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+
+  .bow circle {
+    fill: #ffb3d5;
+    stroke-width: 4;
+  }
+
+  .confetti {
+    position: absolute;
+    z-index: 5;
+    width: 26px;
+    height: 26px;
+    margin: -13px;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .twinkle {
+    position: absolute;
+    aspect-ratio: 1;
+    background: #fff;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkle {
+      animation: twinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    .follow svg {
+      animation: nudge 1s ease-in-out infinite alternate;
+    }
+
+    .body.hop {
+      animation: hop 0.6s ease-out;
+    }
+
+    .stop.here h2 {
+      animation: bounce 0.55s ease-out;
+    }
+  }
+
+  @keyframes twinkle {
+    from { transform: scale(0.45) rotate(-20deg); opacity: 0.5; }
+  }
+
+  @keyframes nudge {
+    from { transform: translateY(-3px); }
+    to { transform: translateY(5px); }
+  }
+
+  @keyframes hop {
+    20% { transform: scale(1.14, 0.84); }
+    50% { transform: translateY(-46px) scale(0.95, 1.07); }
+    82% { transform: scale(1.1, 0.9); }
+  }
+
+  @keyframes bounce {
+    35% { transform: translateY(-10px) rotate(-1deg); }
+    70% { transform: translateY(3px); }
+  }
+
+  /* ---- Narrow screens: the road keeps to the left ---- */
+
+  @media (max-width: 899px) {
+    :root {
+      --gap: 104px;
+      --rim: 10px;
+    }
+
+    header {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 30px;
+      padding: 76px 20px 90px;
+    }
+
+    .languages {
+      left: 20px;
+    }
+
+    .wheel {
+      width: min(100%, 520px);
+    }
+
+    .follow {
+      margin-top: 18px;
+    }
+
+    .stop {
+      padding: calc(var(--gap) + 58px) 14px var(--gap) 74px;
+      scroll-margin-top: 0;
+    }
+
+    .content {
+      width: auto;
+      max-width: 640px;
+    }
+
+    .stop h2 {
+      margin-bottom: 22px;
+      font-size: clamp(1.45rem, 7.6vw, 3rem);
+    }
+
+    .clouds svg:nth-child(1) {
+      display: none;
+    }
+
+    .road-left .content {
+      margin-left: 0;
+    }
+
+    .scenery,
+    .road-left .scenery {
+      top: 22px;
+      bottom: auto;
+      left: auto;
+      right: 20px;
+      width: 124px;
+    }
+
+    .float {
+      position: static;
+    }
+
+    .notes li {
+      padding: 13px 16px 14px;
+    }
+
+    /* A taller tap area for links inside text, without moving the lines. */
+    .notes a,
+    .chip a {
+      padding-block: 7px;
+    }
+
+    .notes li,
+    .chip {
+      transition: scale 0.2s, rotate 0.25s;
+    }
+
+    .notes li:active,
+    .chip:active {
+      scale: 0.96;
+    }
+
+    .languages {
+      gap: 8px;
+    }
+
+    .languages a {
+      padding: 10px 8px;
+    }
+
+    .languages {
+      left: 12px;
+    }
+
+    footer {
+      padding: 90px 16px 60px;
+    }
+
+    footer address {
+      gap: 14px 12px;
+    }
+
+    .goal {
+      height: 130px;
+    }
+  }
+
+  @media (max-width: 899px), (max-height: 500px) and (orientation: landscape) {
+    address a {
+      min-height: 46px;
+      padding: 9px 17px !important;
+      background: #fff;
+      border: 3px solid #cfb5ff;
+      border-radius: 99px;
+      box-shadow: 0 4px 0 var(--shade);
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    address a:active {
+      background: #ffe3f0;
+      translate: 0 3px;
+      box-shadow: 0 1px 0 var(--shade);
+    }
+  }
+
+  /* ---- Upright phones: name, contact and the whole map on one screen ---- */
+
+  @media (max-width: 599px) and (orientation: portrait) {
+    header {
+      justify-items: center;
+      align-content: space-evenly;
+      gap: 14px;
+      padding: 60px 14px 46px;
+      text-align: center;
+    }
+
+    .languages {
+      left: 0;
+      right: 0;
+      top: 8px;
+      justify-content: center;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 11.4vw, 3.2rem);
+    }
+
+    .titles {
+      margin: 10px 0 14px;
+    }
+
+    .who address {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 8px;
+    }
+
+    address span:nth-child(2) {
+      order: 1;
+    }
+
+    .follow {
+      display: none;
+    }
+
+    .wheel {
+      width: min(100%, 100svh - 316px, 440px);
+      min-width: 236px;
+    }
+
+    .clouds svg:nth-child(2) {
+      top: 9%;
+      right: -12%;
+    }
+  }
+
+  /* ---- Phones on their side: name and map next to each other ---- */
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      align-content: center;
+      gap: 20px;
+      padding: 56px 28px 24px;
+    }
+
+    .languages {
+      left: 20px;
+      top: 6px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.4rem);
+    }
+
+    .titles {
+      margin: 10px 0 12px;
+    }
+
+    .who address {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+
+    .follow {
+      display: none;
+    }
+
+    .wheel {
+      width: min(44vw, 100svh - 44px);
+      margin-top: -34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    .notes li,
+    .wheel .map a {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .road,
+    .buddy,
+    .scenery,
+    .skyline,
+    .clouds,
+    .wheel,
+    .languages,
+    .follow,
+    footer {
+      display: none !important;
+    }
+
+    header,
+    .stop {
+      display: block;
+      min-height: 0;
+      padding: 8pt 0;
+      background: none;
+      color: #000;
+    }
+
+    h1,
+    h2,
+    dt {
+      -webkit-text-stroke: 0;
+      filter: none;
+    }
+
+    h1 {
+      font-size: 24pt;
+    }
+
+    .titles {
+      margin: 4pt 0;
+    }
+
+    .stop h2 {
+      margin-bottom: 5pt;
+      font-size: 15pt;
+      break-after: avoid;
+    }
+
+    .content {
+      width: auto;
+      max-width: none;
+    }
+
+    .notes,
+    dl {
+      gap: 4pt;
+    }
+
+    .notes li,
+    .chip {
+      border: 0;
+      padding: 0 8pt 0 0;
+      box-shadow: none;
+      rotate: 0deg !important;
+      break-inside: avoid;
+    }
+
+    dt {
+      margin: 0;
+    }
+  }
+</style>
