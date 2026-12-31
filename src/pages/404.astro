@@ -1,0 +1,256 @@
+---
+// Shown for links that lead nowhere. GitHub Pages has only one 404 page for
+// the whole site, so it holds every language and shows the one that the
+// address starts with. The words are in ui.ts ("lost.*").
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languages } from '../i18n/ui';
+import { useTranslations } from '../i18n/utils';
+import Buddy from '../components/Buddy.astro';
+import Cloud from '../components/Cloud.astro';
+import grain from '../images/grain.png';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const texts = Object.keys(languages).map((code) => ({ code, home: getRelativeLocaleUrl(code), t: useTranslations(code) }));
+const others = texts.filter(({ code }) => code !== 'en').map(({ code, home, t }) => ({ code, home, title: t('lost.title') }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d5c2ff" />
+    <title>{texts[0].t('lost.title')}</title>
+    <script is:inline define:vars={{ others }}>
+      const match = others.find(({ home }) => `${location.pathname}/`.startsWith(home));
+      if (match) {
+        document.documentElement.lang = match.code;
+        document.title = match.title;
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/x-icon" href={`${base}favicon.ico`} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" />
+  </head>
+  <body style={`--grain:url(${grain.src})`}>
+    <div class="clouds" aria-hidden="true">
+      <Cloud id="cloud-0" /><Cloud id="cloud-1" /><Cloud id="cloud-2" /><Cloud id="cloud-3" />
+      {[[12, 34, 26], [31, 14, 18], [90, 40, 24], [66, 9, 22], [80, 76, 18], [20, 80, 22]].map(([x, y, size], i) => (
+        <i style={`left:${x}%;top:${y}%;width:${size}px;animation-delay:${i * -0.5}s`} />
+      ))}
+    </div>
+
+    <main>
+      {/* The road stops at the face, which is the 0 of 404. Only a dotted line shows where it should go on. */}
+      <svg class="lost" viewBox="0 0 800 300" role="img" aria-label="404">
+        <g class="road">
+          <path class="edge" d="M-3000 230H-420C-250 230-230 100-60 100S130 215 250 200 340 150 400 150" />
+          <path class="tar" d="M-3000 230H-420C-250 230-230 100-60 100S130 215 250 200 340 150 400 150" />
+          <path class="dots" d="M-3000 230H-420C-250 230-230 100-60 100S130 215 250 200 340 150 400 150" />
+          <path class="missing" d="M400 150C480 150 520 90 620 100S760 210 870 200 1040 80 1220 80H3800" />
+        </g>
+        <text x="150" y="248">4</text>
+        <text x="650" y="248">4</text>
+        <g transform="translate(400 150) scale(1.12)">
+          <g class="face">
+            <circle r="96" fill="#8f6bd1" />
+            <circle class="ring" r="87" />
+            <Buddy />
+            <g class="bow" transform="translate(50 -68) rotate(26)"><path d="M0 0C10 -20 34 -26 36 -8V8C34 26 10 20 0 0C-10 -20 -34 -26 -36 -8V8C-34 26 -10 20 0 0Z" /><circle r="9" /></g>
+          </g>
+        </g>
+      </svg>
+
+      {texts.map(({ code, home, t }) => (
+        <div class="words" lang={code}>
+          <h1>{t('lost.heading')}</h1>
+          <p>{t('lost.text')}</p>
+          <a href={home}>{t('road.back')}</a>
+        </div>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: 40px 20px;
+    overflow-x: clip;
+    background: var(--grain), linear-gradient(#d5c2ff, #ffd9ec 82%);
+    color: #4a2a63;
+    font: 500 clamp(1.05rem, 1.6vw, 1.25rem) / 1.5 Nunito, ui-sans-serif, system-ui, sans-serif;
+    text-align: center;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  main {
+    position: relative;
+    width: min(100%, 720px, 105svh);
+  }
+
+  h1,
+  text {
+    font-family: Fredoka, Nunito, ui-sans-serif, system-ui, sans-serif;
+    font-weight: 800;
+    stroke: #fff;
+    paint-order: stroke fill;
+  }
+
+  /* ---- The picture ---- */
+
+  .lost {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  text {
+    fill: #4a2a63;
+    stroke-width: 34px;
+    stroke-linejoin: round;
+    font-size: 280px;
+    text-anchor: middle;
+    filter: drop-shadow(0 8px 0 rgb(143 95 190 / 0.28));
+  }
+
+  .road path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .edge { stroke: #fff; stroke-width: 92px; }
+  .tar { stroke: #b596ea; stroke-width: 74px; }
+  .dots { stroke: #fff; stroke-width: 9px; stroke-dasharray: 0.1 27; }
+  .road .missing { stroke: #b596ea; stroke-width: 9px; stroke-dasharray: 20 26; opacity: 0.6; }
+
+  .ring {
+    fill: none;
+    stroke: #b79ce8;
+    stroke-width: 11;
+    stroke-dasharray: 76 15.1;
+  }
+
+  .bow {
+    fill: #ff7fba;
+    stroke: #fff;
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+
+  .bow circle {
+    fill: #ffb3d5;
+    stroke-width: 4;
+  }
+
+  /* ---- The words ---- */
+
+  .words {
+    display: none;
+  }
+
+  /* One line per language on the site. */
+  :global(html[lang='en']) .words[lang='en'],
+  :global(html[lang='de']) .words[lang='de'],
+  :global(html[lang='sl']) .words[lang='sl'] {
+    display: block;
+  }
+
+  h1 {
+    margin: 34px 0 12px;
+    font-size: clamp(1.9rem, 5.4vw, 3.4rem);
+    line-height: 1.1;
+    text-wrap: balance;
+    -webkit-text-stroke: 0.17em #fff;
+    filter: drop-shadow(0 4px 0 rgb(143 95 190 / 0.28));
+  }
+
+  p {
+    max-width: 30em;
+    margin: 0 auto 26px;
+    text-wrap: balance;
+  }
+
+  a {
+    display: inline-block;
+    padding: 12px 26px;
+    border-radius: 99px;
+    background: #b52e7f;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: #4a2a63;
+  }
+
+  a:focus-visible {
+    outline: 4px solid #4a2a63;
+    outline-offset: 3px;
+  }
+
+  /* ---- The sky ---- */
+
+  .clouds {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .clouds :global(svg) {
+    position: absolute;
+    width: clamp(110px, 15vw, 230px);
+    overflow: visible;
+  }
+
+  .clouds :global(svg:nth-child(1)) { left: 6%; top: 6%; }
+  .clouds :global(svg:nth-child(2)) { right: 5%; top: 12%; }
+  .clouds :global(svg:nth-child(3)) { left: -4%; bottom: 6%; }
+  .clouds :global(svg:nth-child(4)) { right: -3%; bottom: 9%; }
+
+  .clouds i {
+    position: absolute;
+    aspect-ratio: 1;
+    background: #fff;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  }
+
+  @media (max-height: 520px) {
+    body { padding-block: 16px; }
+    main { width: min(100%, 78svh); }
+    h1 { margin-top: 18px; font-size: 1.7rem; }
+    p { width: 90vw; margin: 0 0 14px 50%; translate: -50%; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .clouds i { animation: twinkle 1.6s ease-in-out infinite alternate; }
+    .face { animation: wobble 3.6s ease-in-out infinite; }
+    .face :global(.eyes) { animation: search 3.6s infinite; }
+  }
+
+  @keyframes twinkle {
+    from { transform: scale(0.45) rotate(-20deg); opacity: 0.5; }
+  }
+
+  @keyframes wobble {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+
+  /* Looks left, right and up for the missing road. Buddy.astro eases it. */
+  @keyframes search {
+    0%, 30% { --look-x: -10px; --look-y: 2px; }
+    40%, 70% { --look-x: 10px; --look-y: 2px; }
+    80%, 95% { --look-x: 3px; --look-y: -9px; }
+  }
+</style>

@@ -26,6 +26,9 @@ export const ui = {
     "road.back": "Back to the start",
     "road.contact": "Contact",
     "road.hello": "Say hi",
+    "lost.title": "Page not found",
+    "lost.heading": "Oops, the road ends here",
+    "lost.text": "This page doesn't exist, or it wandered off. Let's roll back to the start.",
 
     "nav.title": "My CV",
     "nav.languageMenuLabel": "Language menu",
@@ -72,6 +75,9 @@ export const ui = {
     "road.back": "Zurück zum Start",
     "road.contact": "Kontakt",
     "road.hello": "Hallo sagen",
+    "lost.title": "Seite nicht gefunden",
+    "lost.heading": "Huch, hier endet die Straße",
+    "lost.text": "Diese Seite gibt es nicht, oder sie ist davongerollt. Komm, wir rollen zurück zum Start.",
 
     "nav.title": "Mein Lebenslauf",
     "nav.languageMenuLabel": "Sprachmenü",
@@ -118,6 +124,9 @@ export const ui = {
     "road.back": "Nazaj na začetek",
     "road.contact": "Kontakt",
     "road.hello": "Pozdravi",
+    "lost.title": "Strani ni mogoče najti",
+    "lost.heading": "Ups, tukaj je konec ceste",
+    "lost.text": "Ta stran ne obstaja ali pa se je odkotalila. Odkotalimo se nazaj na začetek.",
 
     "nav.title": "Moj življenjepis",
     "nav.languageMenuLabel": "Meni jezika",

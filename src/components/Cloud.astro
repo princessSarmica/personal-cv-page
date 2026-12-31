@@ -1,0 +1,14 @@
+---
+interface Props {
+  // Different for every cloud on a page: it names the clip for the shadow.
+  id: string;
+}
+const { id } = Astro.props;
+const shape = 'M30 86a28 28 0 0 1 2-56 44 44 0 0 1 82-10 34 34 0 0 1 48 28 20 20 0 0 1 6 38z';
+---
+
+<svg viewBox="0 0 200 90">
+  <path d={shape} fill="#fff" /><path clip-path={`url(#${id})`} d="M0 64C40 78 140 80 200 62V90H0Z" fill="#f1e2ff" />
+  <clipPath id={id}><path d={shape} /></clipPath>
+  <g transform="translate(92 48)"><ellipse cx="-27" cy="7" rx="7" ry="4.500" fill="#ffb3d5" /><ellipse cx="27" cy="7" rx="7" ry="4.500" fill="#ffb3d5" /><circle cx="-17" r="4" fill="#5a3478" /><circle cx="17" r="4" fill="#5a3478" /><path d="M-6 3q3 5 6 0q3 5 6 0" fill="none" stroke="#5a3478" stroke-width="2.500" stroke-linecap="round" /></g>
+</svg>
