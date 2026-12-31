@@ -11,6 +11,7 @@ import MapOfMe from './MapOfMe.astro';
 import Buddy from './Buddy.astro';
 import Prop from './Prop.astro';
 import grain from '../images/grain.png';
+import road from '../scripts/road.js?raw';
 
 const t = useTranslations(Astro.currentLocale);
 const lang = Astro.currentLocale ?? 'en';
@@ -81,8 +82,23 @@ const ring = parts.map((part, i) => {
     <meta name="theme-color" content="#d5c2ff" />
     <title>{`${name} – ${t('nav.title')}`}</title>
     <meta name="description" content={`${name}. ${t('intro.titles')}.`} />
+    {/* The preview shown when someone shares the link. */}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(getRelativeLocaleUrl(lang), Astro.site)} />
+    <meta property="og:title" content={name} />
+    <meta property="og:description" content={t('intro.titles')} />
+    <meta property="og:image" content={new URL(`${base}share.gif`, Astro.site)} />
+    <meta property="og:image:type" content="image/gif" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="420" />
+    <meta property="og:image:alt" content={`${name}. ${t('intro.titles')}.`} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <link rel="icon" type="image/x-icon" href={`${base}favicon.ico`} />
+    {/* The other languages load ahead, so language.ts can switch at once. Nothing
+        is shown until #ready, which comes after road.js has drawn the road. */}
+    {Object.keys(languages).filter((code) => code !== lang).map((code) => <link rel="prefetch" href={getRelativeLocaleUrl(code)} />)}
+    <link rel="expect" href="#ready" blocking="render" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" />
@@ -180,13 +196,13 @@ const ring = parts.map((part, i) => {
         </svg>
       </button>
     </div>
+    <script is:inline set:html={road} />
+    <div id="ready" hidden></div>
+    <script>
+      import '../scripts/language';
+    </script>
   </body>
 </html>
-
-<script>
-  import { startRoad } from '../scripts/road';
-  startRoad();
-</script>
 
 <style is:global>
   :root {

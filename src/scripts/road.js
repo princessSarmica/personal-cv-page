@@ -3,40 +3,43 @@
 // The road is measured from the real page: it runs straight past each
 // stop's content and crosses over in the gap between two stops. It is
 // rebuilt when the page changes size.
+//
+// HomePage.astro puts this file into the page as it is, so that it runs
+// before anything is shown. That is why it is plain JavaScript.
 
 const WIDE = matchMedia('(min-width: 900px)');
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const FINE = matchMedia('(hover: hover) and (pointer: fine)');
 
-const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const $ = (selector) => document.querySelector(selector);
+const mix = (a, b, k) => a + (b - a) * k;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function startRoad() {
+function startRoad() {
   const world = $('.world');
   const wheel = $('.wheel');
   const clouds = $('.clouds');
   const goal = $('.goal');
-  const buddy = $<HTMLButtonElement>('.buddy');
-  const body = $<SVGGElement>('.buddy .body');
-  const ring = $<SVGGElement>('.buddy .ring');
+  const buddy = $('.buddy');
+  const body = $('.buddy .body');
+  const ring = $('.buddy .ring');
   const ringParts = [...ring.children];
-  const eyes = $<SVGGElement>('.buddy .eyes');
-  const trail = $<SVGPathElement>('.trail');
-  const roadPaths = [...document.querySelectorAll<SVGPathElement>('.road path')];
-  const stops = [...document.querySelectorAll<HTMLElement>('.stop')];
-  const headings = stops.map((s) => s.querySelector<HTMLElement>('h2')!);
-  const chips = [...document.querySelectorAll<HTMLElement>('.chip')];
+  const eyes = $('.buddy .eyes');
+  const trail = $('.trail');
+  const roadPaths = [...document.querySelectorAll('.road path')];
+  const stops = [...document.querySelectorAll('.stop')];
+  const headings = stops.map((s) => s.querySelector('h2'));
+  const chips = [...document.querySelectorAll('.chip')];
 
   const HEART = 'M0 -5C-4 -14 -17 -12 -15 -1C-14 7 -5 11 0 16C5 11 14 7 15 -1C17 -12 4 -14 0 -5Z';
-  const hearts = $<SVGGElement>('.road .hearts');
-  let heartSpots: number[] = [];
+  const hearts = $('.road .hearts');
+  let heartSpots = [];
 
   let length = 0;
-  let table: number[] = []; // height on the page at every STEP of road
+  let table = []; // height on the page at every STEP of road
   const STEP = 12;
-  let tops: number[] = [];
-  let chipSpots: { x: number; y: number; moved: boolean }[] = [];
+  let tops = [];
+  let chipSpots = [];
   let startY = 0;
   let hubScale = 1;
   let rideScale = 0.5;
@@ -44,15 +47,15 @@ export function startRoad() {
   let along = 0; // how far down the road the face is
   let lean = 0;
   let current = -1;
-  let lookTarget: Element | null = null;
-  let pointer: { x: number; y: number } | null = null;
+  let lookTarget = null;
+  let pointer = null;
   let frame = 0;
 
   // Position on the page, ignoring transforms that move with the pointer.
-  function box(el: HTMLElement) {
+  function box(el) {
     let x = 0;
     let y = 0;
-    for (let e: HTMLElement | null = el; e && e !== world; e = e.offsetParent as HTMLElement | null) {
+    for (let e = el; e && e !== world; e = e.offsetParent) {
       x += e.offsetLeft;
       y += e.offsetTop;
     }
@@ -74,7 +77,7 @@ export function startRoad() {
     let at = start;
     // Leaves and arrives heading straight down, so the face never
     // has to go back up.
-    const curve = (x: number, y: number) => {
+    const curve = (x, y) => {
       const bend = (y - at.y) * 0.62;
       d += `C${at.x} ${at.y + bend} ${x} ${y - bend} ${x} ${y}`;
       at = { x, y };
@@ -82,7 +85,7 @@ export function startRoad() {
 
     stops.forEach((stop, i) => {
       const s = box(stop);
-      const c = box(stop.querySelector<HTMLElement>('.content')!);
+      const c = box(stop.querySelector('.content'));
       const lane = wide ? w * (i % 2 ? 0.31 : 0.69) : 36;
       if (wide) {
         if (i > 0 || Math.abs(lane - at.x) > 2) curve(lane, c.y + 10);
@@ -129,7 +132,7 @@ export function startRoad() {
   }
 
   // Road length at a height on the page.
-  function lengthAt(y: number) {
+  function lengthAt(y) {
     let lo = 0;
     let hi = table.length - 1;
     if (y <= table[0]) return 0;
@@ -156,7 +159,7 @@ export function startRoad() {
     body.classList.add('hop');
   }
 
-  function arrive(i: number) {
+  function arrive(i) {
     if (i === current) return;
     current = i;
     stops.forEach((s, n) => s.classList.toggle('here', n === i));
@@ -167,7 +170,7 @@ export function startRoad() {
     }
   }
 
-  function look(x: number, y: number) {
+  function look(x, y) {
     let tx = x;
     let ty = y + 200;
     if (lookTarget?.isConnected) {
@@ -228,7 +231,7 @@ export function startRoad() {
     if (!CALM.matches) ring.style.transform = `rotate(${((along / (100 * rideScale)) * 57.3).toFixed(1)}deg)`;
     trail.style.strokeDashoffset = `${length - along}`;
 
-    heartSpots.forEach((l, n) => hearts.children[n].firstElementChild!.classList.toggle('got', along >= l));
+    heartSpots.forEach((l, n) => hearts.children[n].firstElementChild.classList.toggle('got', along >= l));
 
     let i = -1;
     tops.forEach((top, n) => {
@@ -246,7 +249,7 @@ export function startRoad() {
     frame ||= requestAnimationFrame(tick);
   }
 
-  function burst(count: number) {
+  function burst(count) {
     if (CALM.matches) return;
     const STAR = 'M0 -16Q3 -3 16 0Q3 3 0 16Q-3 3 -16 0Q-3 -3 0 -16Z';
     const p = trail.getPointAtLength(along);
@@ -277,6 +280,19 @@ export function startRoad() {
     }
   }
 
+  // The eyes, clouds and round map all follow the mouse.
+  function follow(x, y, over) {
+    pointer = { x: x - world.getBoundingClientRect().left, y };
+    lookTarget = over?.closest?.('a, .chip') ?? null;
+    if (CALM.matches) return;
+    const px = (x / innerWidth) * 2 - 1;
+    const py = (y / innerHeight) * 2 - 1;
+    world.style.setProperty('--px', px.toFixed(3));
+    world.style.setProperty('--py', py.toFixed(3));
+    wheel.style.setProperty('--tilt-y', `${(px * 9).toFixed(1)}deg`);
+    wheel.style.setProperty('--tilt-x', `${(py * -9).toFixed(1)}deg`);
+  }
+
   buddy.addEventListener('click', () => {
     hop();
     burst(20);
@@ -284,20 +300,11 @@ export function startRoad() {
   addEventListener('scroll', wake, { passive: true });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
-    pointer = { x: e.clientX - world.getBoundingClientRect().left, y: e.clientY };
-    lookTarget = (e.target as Element).closest?.('a, .chip') ?? null;
-    if (!CALM.matches) {
-      const px = (e.clientX / innerWidth) * 2 - 1;
-      const py = (e.clientY / innerHeight) * 2 - 1;
-      world.style.setProperty('--px', px.toFixed(3));
-      world.style.setProperty('--py', py.toFixed(3));
-      wheel.style.setProperty('--tilt-y', `${(px * 9).toFixed(1)}deg`);
-      wheel.style.setProperty('--tilt-x', `${(py * -9).toFixed(1)}deg`);
-    }
+    follow(e.clientX, e.clientY, e.target);
     wake();
   });
   document.addEventListener('focusin', (e) => {
-    lookTarget = (e.target as Element).closest('a');
+    lookTarget = e.target.closest('a');
     wake();
   });
 
@@ -308,6 +315,9 @@ export function startRoad() {
     const share = first ? 0 : along / length;
     build();
     along = first ? destination() : share * length;
-    wake();
+    // Right away, so the face is never seen out of place.
+    tick();
   }).observe(world);
 }
+
+startRoad();
