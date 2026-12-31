@@ -1,0 +1,14 @@
+/* The kawaii cursors: an arrow with a bow, and a hand for links and buttons.
+   The two numbers are the point that clicks, at the tip of the arrow and of
+   the finger. Cursors over 32px are ignored by browsers near the window edge,
+   so sharp screens get the @2x picture at the same size. */
+html {
+  cursor: url('../images/cursor.png') 3 3, auto;
+  cursor: image-set(url('../images/cursor.png') 1x, url('../images/cursor@2x.png') 2x) 3 3, auto;
+}
+
+a,
+button {
+  cursor: url('../images/cursor-link.png') 12 3, pointer;
+  cursor: image-set(url('../images/cursor-link.png') 1x, url('../images/cursor-link@2x.png') 2x) 12 3, pointer;
+}

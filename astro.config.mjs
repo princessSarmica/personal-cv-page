@@ -9,4 +9,11 @@ export default defineConfig({
         locales: ["en", "de", "sl"],
         defaultLocale: "en",
     },
+    vite: {
+        build: {
+            // Keeps the cursor pictures inside the styles, so the cursor never
+            // changes late while its picture loads.
+            assetsInlineLimit: 10240,
+        },
+    },
 });

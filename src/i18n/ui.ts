@@ -40,11 +40,11 @@ export const ui = {
 
     "art.title": "Creative Skills",
     "art.text":
-      "<ul><li>Digital art &amp; animation: Krita, Clip Studio Paint</li><li>Design: Affinity Designer, Figma, Canva</li><li>Video editing: CapCut</li><li>Presentations: Microsoft PowerPoint</li></ul>",
+      "<ul><li>Digital art &amp; animation: Krita, Clip Studio Paint, Moko</li><li>Design: Affinity Designer, Figma, Canva</li><li>Video editing: CapCut</li><li>Presentations: Microsoft PowerPoint</li></ul>",
 
     "computer.title": "Computer Skills",
     "computer.text":
-      "<ul><li>Programming languages: C, C++, Python, PHP, Kotlin</li><li>Web development: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Databases: PostgreSQL, MySQL, MongoDB</li><li>Office suites: Microsoft Office 365, LibreOffice</li><li>Operating systems: Windows, Linux (Ubuntu)</li></ul>",
+      "<ul><li>Programming languages: C, C++, Python, PHP, Kotlin</li><li>Web development: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Databases: PostgreSQL, MySQL, MongoDB</li><li>AI: Claude Code, ChatGPT Codex, Cursor</li><li>Office suites: Microsoft Office 365, LibreOffice</li><li>Operating systems: Windows, Linux (Ubuntu)</li></ul>",
 
     "education.title": "Education",
     "education.text":
@@ -89,11 +89,11 @@ export const ui = {
 
     "art.title": "Kreative Fähigkeiten",
     "art.text":
-      "<ul><li>Digitale Kunst &amp; Animation: Krita, Clip Studio Paint</li><li>Design: Affinity Designer, Figma, Canva</li><li>Videobearbeitung: CapCut</li><li>Präsentationen: Microsoft PowerPoint</li></ul>",
+      "<ul><li>Digitale Kunst &amp; Animation: Krita, Clip Studio Paint, Moko</li><li>Design: Affinity Designer, Figma, Canva</li><li>Videobearbeitung: CapCut</li><li>Präsentationen: Microsoft PowerPoint</li></ul>",
 
     "computer.title": "Computerkenntnisse",
     "computer.text":
-      "<ul><li>Programmiersprachen: C, C++, Python, PHP, Kotlin</li><li>Webentwicklung: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Datenbanken: PostgreSQL, MySQL, MongoDB</li><li>Office-Pakete: Microsoft Office 365, LibreOffice</li><li>Betriebssysteme: Windows, Linux (Ubuntu)</li></ul>",
+      "<ul><li>Programmiersprachen: C, C++, Python, PHP, Kotlin</li><li>Webentwicklung: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Datenbanken: PostgreSQL, MySQL, MongoDB</li><li>KI: Claude Code, ChatGPT Codex, Cursor</li><li>Office-Pakete: Microsoft Office 365, LibreOffice</li><li>Betriebssysteme: Windows, Linux (Ubuntu)</li></ul>",
 
     "education.title": "Ausbildung",
     "education.text":
@@ -138,11 +138,11 @@ export const ui = {
 
     "art.title": "Ustvarjalne kompetence",
     "art.text":
-      "<ul><li>Digitalna umetnost in animacija: Krita, Clip Studio Paint</li><li>Oblikovanje: Affinity Designer, Figma, Canva</li><li>Urejanje videa: CapCut</li><li>Predstavitve: Microsoft PowerPoint</li></ul>",
+      "<ul><li>Digitalna umetnost in animacija: Krita, Clip Studio Paint, Moko</li><li>Oblikovanje: Affinity Designer, Figma, Canva</li><li>Urejanje videa: CapCut</li><li>Predstavitve: Microsoft PowerPoint</li></ul>",
 
     "computer.title": "Računalniške kompetence",
     "computer.text":
-      "<ul><li>Programski jeziki: C, C++, Python, PHP, Kotlin</li><li>Spletni razvoj: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Baze podatkov: PostgreSQL, MySQL, MongoDB</li><li>Pisarniški paketi: Microsoft Office 365, LibreOffice</li><li>Operacijski sistemi: Windows, Linux (Ubuntu)</li></ul>",
+      "<ul><li>Programski jeziki: C, C++, Python, PHP, Kotlin</li><li>Spletni razvoj: HTML, CSS, JavaScript, TypeScript, React, Next.js, Astro.js, Three.js, Node.js, Express, TailwindCSS, shadcn/ui, better-auth, next-intl</li><li>Baze podatkov: PostgreSQL, MySQL, MongoDB</li><li>Umetna inteligenca: Claude Code, ChatGPT Codex, Cursor</li><li>Pisarniški paketi: Microsoft Office 365, LibreOffice</li><li>Operacijski sistemi: Windows, Linux (Ubuntu)</li></ul>",
 
     "education.title": "Izobrazba",
     "education.text":

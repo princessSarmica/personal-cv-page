@@ -249,35 +249,10 @@ function startRoad() {
     frame ||= requestAnimationFrame(tick);
   }
 
+  // pop.ts throws the hearts and stars.
   function burst(count) {
-    if (CALM.matches) return;
-    const STAR = 'M0 -16Q3 -3 16 0Q3 3 0 16Q-3 3 -16 0Q-3 -3 0 -16Z';
-    const p = trail.getPointAtLength(along);
-    const colors = ['#ff7fba', '#b68cf5', '#ffffff', '#ffb3d5', '#8fd0f2', '#ffd98a'];
-    for (let n = 0; n < count; n++) {
-      const bit = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      bit.setAttribute('class', 'confetti');
-      bit.setAttribute('viewBox', '-17 -17 34 34');
-      bit.setAttribute('aria-hidden', 'true');
-      const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      shape.setAttribute('d', n % 3 ? HEART : STAR);
-      shape.setAttribute('fill', colors[n % colors.length]);
-      bit.append(shape);
-      bit.style.left = `${p.x}px`;
-      bit.style.top = `${p.y}px`;
-      world.append(bit);
-      const a = (n / count) * Math.PI * 2;
-      const far = 90 + Math.random() * 90;
-      const turn = Math.random() * 80 - 40;
-      bit.animate(
-        [
-          { transform: 'translate(0, 0) scale(0.4)' },
-          { transform: `translate(${Math.cos(a) * far}px, ${Math.sin(a) * far - 40}px) rotate(${turn}deg) scale(1.2)`, offset: 0.5 },
-          { transform: `translate(${Math.cos(a) * far * 1.2}px, ${Math.sin(a) * far + 90}px) rotate(${turn * 2}deg) scale(0)` },
-        ],
-        { duration: 1000 + Math.random() * 400, easing: 'ease-out' },
-      ).onfinish = () => bit.remove();
-    }
+    const { x, y } = trail.getPointAtLength(along);
+    document.dispatchEvent(new CustomEvent('pop', { detail: { x, y, count } }));
   }
 
   // The eyes, clouds and round map all follow the mouse.

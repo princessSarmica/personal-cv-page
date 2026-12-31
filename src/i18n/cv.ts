@@ -32,12 +32,12 @@ export function getCv(lang: string | undefined) {
 
   // Schools carry their years in brackets at the end: "Name (2016-2020)".
   // A line without years is the faculty that the lines after it belong
-  // to. Newest first.
+  // to. Oldest first, as in ui.ts.
   const timeline: { name: string; years: string; at: string }[] = [];
   let at = '';
   for (const [, line] of t('education.text').matchAll(/<li>([^<]+)/g)) {
     const match = line.match(/^(.*?)\s*\((\d{4})-(\d{4})\)\s*$/);
-    if (match) timeline.unshift({ name: match[1], years: `${match[2]}–${match[3]}`, at });
+    if (match) timeline.push({ name: match[1], years: `${match[2]}–${match[3]}`, at });
     else at = line;
   }
 
@@ -50,12 +50,13 @@ export function getCv(lang: string | undefined) {
     achievements: items('achievement.text'),
     skills: { code: skillGroups('computer.text'), art: skillGroups('art.text') },
     hobbies: items('hobby.text'),
+    // The order on the page and, clockwise from the top, on the round map.
     parts: [
       { id: 'education', label: t('map.education'), icon: icon.education, places: 'Radenci · Ljutomer · Maribor' },
-      { id: 'projects', label: t('map.projects'), icon: icon.projects, places: 'GreenTouch · Vžig' },
-      { id: 'achievements', label: t('map.achievements'), icon: icon.achievements, places: 'IEEE · Supercell · Ptuj' },
       { id: 'code', label: t('map.code'), icon: icon.code, places: 'TypeScript · Python · C++' },
       { id: 'art', label: t('map.art'), icon: icon.art, places: 'Krita · Figma · Affinity' },
+      { id: 'achievements', label: t('map.achievements'), icon: icon.achievements, places: 'IEEE · Supercell · Ptuj' },
+      { id: 'projects', label: t('map.projects'), icon: icon.projects, places: 'GreenTouch · Vžig' },
       { id: 'hobbies', label: t('map.hobbies'), icon: icon.hobbies, places: 'FERI Notes' },
     ],
   };

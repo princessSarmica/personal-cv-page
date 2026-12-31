@@ -1,0 +1,39 @@
+.confetti {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.confetti svg {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  overflow: visible;
+}
+
+/* A thin outline keeps the hearts visible on the pastel backgrounds. */
+.confetti path {
+  stroke: #8f6bd1;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* The ring that spreads from the click. */
+.confetti i {
+  position: absolute;
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  border: 5px solid #ff7fba;
+  border-radius: 50%;
+}
+
+@media print {
+  .confetti {
+    display: none;
+  }
+}

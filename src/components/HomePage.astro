@@ -12,6 +12,8 @@ import Buddy from './Buddy.astro';
 import Cloud from './Cloud.astro';
 import Prop from './Prop.astro';
 import grain from '../images/grain.png';
+import '../styles/cursor.css';
+import '../styles/pop.css';
 import road from '../scripts/road.js?raw';
 
 const t = useTranslations(Astro.currentLocale);
@@ -60,8 +62,8 @@ const wheel = parts.map((part, i) => {
   const { color } = look[part.id];
   return {
     ...part,
-    // The road leaves the map here, over this part of the rim.
-    places: part.id === 'code' ? '' : part.places,
+    // The road leaves the map at the bottom, over this part of the rim.
+    places: i === 3 ? '' : part.places,
     style: `--wedge:${color};--pop-x:${(Math.cos(angle) * 16).toFixed(1)}px;--pop-y:${(Math.sin(angle) * 16).toFixed(1)}px`,
   };
 });
@@ -195,6 +197,7 @@ const ring = parts.map((part, i) => {
     <div id="ready" hidden></div>
     <script>
       import '../scripts/language';
+      import '../scripts/pop';
     </script>
   </body>
 </html>
@@ -678,7 +681,6 @@ const ring = parts.map((part, i) => {
     border: 0;
     border-radius: 50%;
     background: none;
-    cursor: pointer;
     visibility: hidden;
     -webkit-tap-highlight-color: transparent;
   }
@@ -709,16 +711,6 @@ const ring = parts.map((part, i) => {
   .bow circle {
     fill: #ffb3d5;
     stroke-width: 4;
-  }
-
-  .confetti {
-    position: absolute;
-    z-index: 5;
-    width: 26px;
-    height: 26px;
-    margin: -13px;
-    overflow: visible;
-    pointer-events: none;
   }
 
   .twinkle {
