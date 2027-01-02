@@ -429,7 +429,8 @@ const ring = parts.map((part, i) => {
   .edge { stroke: #fff; stroke-width: calc(var(--road) + var(--rim, 14px)); }
   .tar { stroke: #b596ea; stroke-width: var(--road); }
   .dashes { stroke: #fff; stroke-width: 9px; stroke-linecap: round; stroke-dasharray: 0.1 27; }
-  .trail { stroke: #ff9ccb; stroke-width: calc(var(--road) * 0.17); stroke-linecap: round; }
+  /* Never thinner than the dots, so it covers them on narrow roads too. */
+  .trail { stroke: #ff9ccb; stroke-width: max(12px, var(--road) * 0.17); stroke-linecap: round; }
 
   .hearts path {
     fill: #fff;
